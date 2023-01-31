@@ -278,6 +278,9 @@ void showMainMenu() {
 void setup() {
   Serial.begin(115200);
 
+  // prepare sleeping for the device
+  esp_sleep_enable_ext1_wakeup(BUTTON_PIN_BITMASK, ESP_EXT1_WAKEUP_ANY_HIGH);
+
   for (int i = 0; i < 4; i++) {
     Button buttonName = button_to_check[i];
 
@@ -300,9 +303,13 @@ void setup() {
 
   // 2. Check if we need to install by resetting the board completely
   // 2.1 Get program status
-
+  String program_status = "NONE";
+  getProgramStatus(program_status);
 
   // If it is not_installed, reset time and total
+  if (program_status == "NOT_INSTALLED") {
+    currentScreen = RESET;
+  }
 }
 
 void loop() {
