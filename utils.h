@@ -47,6 +47,10 @@ Button readButtonLoop(int max_microsecond_loop = -1) {
       program_nonactive_callback();
     }
 
+    if ((millis() - prevTime) > SHUTDOWN_THRESHOLD_MS) {
+      esp_deep_sleep_start();
+    }
+      
     delay(1);
 
     if (max_microsecond_loop != -1) {
