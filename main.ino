@@ -2,6 +2,7 @@
 // Copyright Samuel matthew Koesnadi 2023
 
 #include <WiFi.h>
+#include <HTTPClient.h>
 #include "defines.h"
 #include "utils.h"
 
@@ -285,16 +286,23 @@ void setup() {
   }
   currentScreen = Data;
 
-  showFirstRowData("CEKLOK SMK");
-
   // 1. Try to connect to ESP32-cam
-  WiFi.begin("Wokwi-GUEST", "", 6);
+  String ssid = format("ceklok-smk-cam-1472-{}", CEKLOK_ID);
+
+  WiFi.begin(ssid, ssid);
+  LCD.clear();
+  showFirstRowData("Konek CEKLOK SMK");
   while (WiFi.status() != WL_CONNECTED) {
-    delay(50);
     showSpinner();
+    delay(50);
   }
+  LCD.clear();
 
   // 2. Check if we need to install by resetting the board completely
+  // 2.1 Get program status
+
+
+  // If it is not_installed, reset time and total
 }
 
 void loop() {

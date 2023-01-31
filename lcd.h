@@ -69,5 +69,4 @@ public:
     setCursor(cursor_offset, 0);
     print(data.c_str());
   }
-  }
-}
+};
