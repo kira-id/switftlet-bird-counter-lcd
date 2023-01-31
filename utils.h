@@ -9,16 +9,7 @@
 #include "lcd_handler.h"
 
 
-ESP32Time rtc(0);
 LCDHandler lcd_handler();
-
-/// DEAL WITH TIME ///
-struct tm parseTime(String date_string) {
-  struct tm timeinfo;
-  strptime(date_string.c_str(), "%Y-%m-%d %H:%M:00", &timeinfo);
-  return timeinfo;
-}
-/// ///
 
 bool alreadyActive = false;
 void program_active_callback() {
