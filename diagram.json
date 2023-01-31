@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "author": "Anonymous maker",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": -78.19, "left": 44.14, "attrs": {} },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd1",
+      "top": -199.8,
+      "left": 213.32,
+      "attrs": { "pins": "i2c" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_menu",
+      "top": -29.13,
+      "left": 499.51,
+      "attrs": { "color": "blue", "label": "Menu/Back" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_next",
+      "top": -26.16,
+      "left": 324.41,
+      "attrs": { "color": "green", "label": "Next" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_prev",
+      "top": -26.17,
+      "left": 233.01,
+      "attrs": { "color": "yellow", "label": "Prev" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_enter",
+      "top": -27.3,
+      "left": 413.35,
+      "attrs": { "color": "red", "label": "Enter" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+    [ "lcd1:SDA", "esp:D21", "green", [ "h-22.08", "v133.51" ] ],
+    [ "lcd1:GND", "esp:GND.1", "black", [ "h-22.08", "v238.61" ] ],
+    [ "lcd1:VCC", "esp:3V3", "red", [ "h-22.08", "v238.61" ] ],
+    [ "lcd1:SCL", "esp:D22", "purple", [ "h-22.08", "v95.11" ] ],
+    [ "esp:D12", "btn_next:1.l", "green", [ "h51.57", "v15.42", "h223.7" ] ],
+    [ "btn_next:2.l", "esp:GND.1", "black", [ "v62.06", "h-99.69", "v2.91" ] ],
+    [ "esp:D14", "btn_menu:1.l", "gold", [ "v28.46", "h130.25", "v-0.89", "h223.82" ] ],
+    [ "esp:GND.1", "btn_menu:2.l", "black", [ "h47.7", "v-0.3", "h306.37" ] ],
+    [ "esp:D13", "btn_prev:1.l", "blue", [ "h50.68", "v16.29", "h36.89" ] ],
+    [ "btn_prev:2.l", "esp:GND.1", "black", [ "v61.78", "h-38.06", "v3.2" ] ],
+    [ "esp:D27", "btn_enter:1.l", "red", [ "v4.54", "h92.38", "v33.15", "h271.83" ] ],
+    [ "esp:GND.1", "btn_enter:2.l", "black", [ "h109.53", "v-0.3", "h156.63" ] ]
+  ],
+  "dependencies": {}
+}
