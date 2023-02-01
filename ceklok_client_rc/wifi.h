@@ -1,10 +1,9 @@
 #pragma once
 
 #include <WiFi.h>
+#include "defines.h"
 
-using namespace std;
-
-SERVER_NAME = "http://192.168.4.2"
+#define SERVER_NAME "http://192.168.4.2"
 
 
 int httpGETRequest(
@@ -14,7 +13,7 @@ int httpGETRequest(
   // It returns 0 on success, contains side-effect for the payload
   HTTPClient http;
 
-  String serverName = format("{}/{}", SERVER_NAME, path);
+  String serverName = String(SERVER_NAME) + "/" + path;
 
   // Your IP address with path or Domain name with URL path 
   http.begin(serverName.c_str());
@@ -40,7 +39,7 @@ int httpPOSTRequest(
   // It returns 0 on success, contains side-effect for the payload
   HTTPClient http;
 
-  String serverName = format("{}/{}", SERVER_NAME, path);
+  String serverName = String(SERVER_NAME) + "/" + path;
 
   // Your IP address with path or Domain name with URL path 
   http.begin(serverName.c_str());
@@ -62,26 +61,32 @@ int httpPOSTRequest(
 /// DEAL WITH API ///
 struct tm parseTime(String date_string) {
   struct tm timeinfo;
-  strptime(date_string.c_str(), "%Y-%m-%d %H:%M:00", &timeinfo);
+  strptime(date_string.c_str(), "%Y-%m-%dT%H:%M:00", &timeinfo);
   return timeinfo;
 }
 
-int getTimeFromApi(struct tm& timenow) {
+void getTimeFromApi(struct tm& timenow) {
   String current_time;
-  int ret = httpGETRequest("get_datetime", current_time);
-  
-  if (ret == 0) {
-    timenow = parseTime(current_time);
-    mktime(&timenow);
-  }
+  if (httpGETRequest("get_datetime", current_time) != 0) throw HTTPNoSuccess();
 
-  return ret;
+  timenow = parseTime(current_time);
+  mktime(&timenow);
 }
 
-int getProgramStatus(String& status) {
-  return httpGETRequest("get_program_status", status);
+void getProgramStatus(String& status) {
+  if (httpGETRequest("get_program_status", status) != 0) throw HTTPNoSuccess();
 }
 
-int setTotal(unsigned int total) {
-  return httpPOSTRequest("set_total", to_string(total));
+void setTotal(unsigned int total) {
+  if (httpPOSTRequest("set_total", String(total)) != 0) throw HTTPNoSuccess();
+}
+
+void setTimeFromApi(struct tm timenow) {
+  char buf[16] = { '\0' };
+  strftime(buf, sizeof(buf), "%d/%m/%yT%H:%M", &timenow);
+  if (httpPOSTRequest("set_datetime", String(buf)) != 0) throw HTTPNoSuccess();
+}
+
+void clearAllData() {
+  if (httpPOSTRequest("clear_all_data", "") != 0) throw HTTPNoSuccess();
 }

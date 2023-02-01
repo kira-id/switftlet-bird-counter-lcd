@@ -8,7 +8,7 @@
 
 class LCDHandler : public LiquidCrystal_I2C {
 public:
-  LCDHandler() {
+  LCDHandler() : LiquidCrystal_I2C(0x27, 16, 2) {
     init();
     backlight();
 
@@ -28,6 +28,7 @@ public:
     if (counter == strlen(glyphs)) {
       counter = 0;
     }
+  }
 
   void showTotalFirstRowDate(struct tm timeinfo) {
     home();
@@ -70,3 +71,4 @@ public:
     print(data.c_str());
   }
 };
+LCDHandler lcd_handler;

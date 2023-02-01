@@ -1,5 +1,7 @@
 #pragma once
 
+#include <iostream>
+
 
 /// TO BE CONFIGURED ///
 #define CEKLOK_ID 1234
@@ -52,3 +54,20 @@ uint8_t data_lcd_char[8] = {
 };
 #define DATA_CHAR_ID 2
 /// ///
+
+enum Screen {
+  Data,
+  ResetTotal,
+  ResetWaktu,
+  Menu,
+  Settings,
+  ResetAll,
+  ConnectCeklok
+};
+
+class HTTPNoSuccess : public std::exception {
+public:
+  char * what () {
+    return "HTTP No Success bro";
+  }
+};

@@ -1,15 +1,10 @@
 #pragma once
 
-#include <utility>
-#include <ctime>
-
 #include "defines.h"
 #include "buttons.h"
 #include "wifi.h"
-#include "lcd_handler.h"
+#include "lcd.h"
 
-
-LCDHandler lcd_handler();
 
 bool alreadyActive = false;
 void program_active_callback() {
@@ -65,7 +60,9 @@ Button readButtonLoop(int max_microsecond_loop = -1) {
 
 void countTimeNext(struct tm& sourceTime) {
   // There is a side-effect to the sourceTime
-  struct tm currentTime = getTimeFromApi();
+  struct tm currentTime;
+  getTimeFromApi(currentTime);
+
   short date_type = 0;
   sourceTime.tm_mday += 1;
 
@@ -82,7 +79,6 @@ void countTimeNext(struct tm& sourceTime) {
   }
   sourceTime.tm_sec = 0;
   mktime(&sourceTime);
-  return date_type;
 }
 
 void countTimePrev(struct tm& sourceTime) {

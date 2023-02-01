@@ -1,12 +1,11 @@
 // Ceklok RC
 // Copyright Samuel matthew Koesnadi 2023
 
+#include <string>
 #include <WiFi.h>
 #include <HTTPClient.h>
 #include "defines.h"
 #include "utils.h"
-
-using namespace std;
 
 
 /// DEAL WITH DISPLAY ///
@@ -14,25 +13,26 @@ Screen currentScreen;
 
 void showData() {
   // first get the day before's
-  struct tm sourceTime = getTimeFromApi();
-  short date_type = countTimePrev(sourceTime);
-  LCD.clear();
-  LCD.home();
+  struct tm sourceTime;
+  getTimeFromApi(sourceTime);
+  countTimePrev(sourceTime);
+  lcd_handler.clear();
+  lcd_handler.home();
   String count;
 
   while(true) {
     // TODO: get the data
     count = String(rand() % 100);
 
-    showTotalFirstRowDate(sourceTime);
-    showSecondRowData(count);
+    lcd_handler.showTotalFirstRowDate(sourceTime);
+    lcd_handler.showSecondRowData(count);
     // detectButton
     Button detectedButtonName = readButtonLoop();
 
     if (detectedButtonName == Prev) {
-      date_type = countTimePrev(sourceTime);
+      countTimePrev(sourceTime);
     } else if (detectedButtonName == Next) {
-      date_type = countTimeNext(sourceTime);
+      countTimeNext(sourceTime);
     } else if (detectedButtonName == Menu_Back || detectedButtonName == Enter) {
       if (showDialog("RESET TOTAL SKRG")) {
         currentScreen = ResetTotal;
@@ -48,34 +48,34 @@ void showData() {
 }
 
 bool showDialog(String message) {
-  LCD.clear();
-  LCD.home();
+  lcd_handler.clear();
+  lcd_handler.home();
 
   bool selected_option = 0;
 
-  LCD.setCursor(0, 1);
-  LCD.print("?");
+  lcd_handler.setCursor(0, 1);
+  lcd_handler.print("?");
 
-  LCD.setCursor(3, 1);
-  LCD.print("\x3eTIDAK");
+  lcd_handler.setCursor(3, 1);
+  lcd_handler.print("\x3eTIDAK");
 
-  LCD.setCursor(11, 1);
-  LCD.print("\x3eYA");
+  lcd_handler.setCursor(11, 1);
+  lcd_handler.print("\x3eYA");
 
   while(true) {
-    showFirstRowData(message);
+    lcd_handler.showFirstRowData(message);
 
     // play with the cursor
     if (selected_option) {
-      LCD.setCursor(11, 1);
+      lcd_handler.setCursor(11, 1);
     } else {
-      LCD.setCursor(3, 1);
+      lcd_handler.setCursor(3, 1);
     }
 
     // detectButton
-    LCD.blink();
+    lcd_handler.blink();
     Button detectedButtonName = readButtonLoop(3000);
-    LCD.noBlink();
+    lcd_handler.noBlink();
 
     if (detectedButtonName == Prev) {
       selected_option = 0;
@@ -92,18 +92,18 @@ bool showDialog(String message) {
 }
 
 void showSettings() {
-  LCD.clear();
-  LCD.home();
+  lcd_handler.clear();
+  lcd_handler.home();
 
-  LCD.write(GEAR_CHAR_ID);
-  LCD.print(":RESET");
+  lcd_handler.write(GEAR_CHAR_ID);
+  lcd_handler.print(":RESET");
 
   short selected_option = 0; // 0: reset waktu, 1: reset total
   while(true) {
     if (selected_option == 0) {
-      showSecondRowData("WAKTU SKRG");
+      lcd_handler.showSecondRowData("WAKTU SKRG");
     } else if (selected_option == 1) {
-      showSecondRowData("TOTAL SKRG");
+      lcd_handler.showSecondRowData("TOTAL SKRG");
     }
     
     Button detectedButtonName = readButtonLoop();
@@ -129,35 +129,36 @@ void showSettings() {
 }
 
 void showResetWaktu() {
-  LCD.clear();
-  LCD.home();
+  lcd_handler.clear();
+  lcd_handler.home();
 
-  LCD.print(":WAKTU");
+  lcd_handler.print(":WAKTU");
 
-  struct tm currentTime = getTimeFromApi();
+  struct tm currentTime;
+  getTimeFromApi(currentTime);
   char buf[16] = { '\0' };
 
   short current_pointer_index = 0;
 
   while(true) {
     strftime(buf, sizeof(buf), "%d/%m/%y %H:%M", &currentTime);
-    showSecondRowData(buf);
+    lcd_handler.showSecondRowData(buf);
 
     if (current_pointer_index == 0) {
-      LCD.setCursor(2, 1);
+      lcd_handler.setCursor(2, 1);
     } else if (current_pointer_index == 1) {
-      LCD.setCursor(5, 1);
+      lcd_handler.setCursor(5, 1);
     } else if (current_pointer_index == 2) {
-      LCD.setCursor(8, 1);
+      lcd_handler.setCursor(8, 1);
     } else if (current_pointer_index == 3) {
-      LCD.setCursor(11, 1);
+      lcd_handler.setCursor(11, 1);
     } else if (current_pointer_index == 4) {
-      LCD.setCursor(14, 1);
+      lcd_handler.setCursor(14, 1);
     }
 
-    LCD.blink();
+    lcd_handler.blink();
     Button detectedButtonName = readButtonLoop();
-    LCD.noBlink();
+    lcd_handler.noBlink();
 
     int diff = 0;
     if (detectedButtonName == Prev) {
@@ -182,8 +183,8 @@ void showResetWaktu() {
     if (detectedButtonName == Enter) {
       current_pointer_index++;
 
-      if (current_pointer_index > 4) {
-        setClockApi(currentTime);
+      if (current_pointer_index > sizeof(button_to_check) / sizeof(Button)) {
+        setTimeFromApi(currentTime);
         currentScreen = Settings;
         break;
       }
@@ -197,15 +198,15 @@ void showResetWaktu() {
 }
 
 void showResetTotal() {
-  LCD.clear();
-  LCD.home();
+  lcd_handler.clear();
+  lcd_handler.home();
 
-  LCD.print(":TOTAL WALET");
+  lcd_handler.print(":TOTAL WALET");
 
   int total = 0;
   while(true) {
-    showSecondRowData("              ");
-    showSecondRowData(String(total));
+    lcd_handler.showSecondRowData("              ");
+    lcd_handler.showSecondRowData(String(total));
     
     Button detectedButtonName = readButtonLoop();
 
@@ -214,7 +215,7 @@ void showResetTotal() {
     } else if (detectedButtonName == Next) {
       total++;
     } else if (detectedButtonName == Enter) {
-      setTotalApi(total);
+      setTotal(total);
       currentScreen = Settings;
       break;
     } else if (detectedButtonName == Menu_Back) {
@@ -227,34 +228,35 @@ void showResetTotal() {
 }
 
 void showMainMenu() {
-  LCD.clear();
-  LCD.home();
+  lcd_handler.clear();
+  lcd_handler.home();
 
   bool selected_option = 0;  // 0 is data and 1 is settings
 
-  LCD.setCursor(1, 1);
-  LCD.write(DATA_CHAR_ID);
-  LCD.print(":DATA");
+  lcd_handler.setCursor(1, 1);
+  lcd_handler.write(DATA_CHAR_ID);
+  lcd_handler.print(":DATA");
 
-  LCD.setCursor(9, 1);
-  LCD.write(GEAR_CHAR_ID);
-  LCD.print(":RESETS");
+  lcd_handler.setCursor(9, 1);
+  lcd_handler.write(GEAR_CHAR_ID);
+  lcd_handler.print(":RESETS");
 
   while(true) {
-    struct tm sourceTime = getTimeFromApi();
-    showFirstRowDate(sourceTime);
+    struct tm sourceTime;
+    getTimeFromApi(sourceTime);
+    lcd_handler.showFirstRowDate(sourceTime);
 
     // play with the cursor
     if (selected_option) {
-      LCD.setCursor(9, 1);
+      lcd_handler.setCursor(9, 1);
     } else {
-      LCD.setCursor(1, 1);
+      lcd_handler.setCursor(1, 1);
     }
 
     // detectButton
-    LCD.blink();
+    lcd_handler.blink();
     Button detectedButtonName = readButtonLoop(3000);
-    LCD.noBlink();
+    lcd_handler.noBlink();
 
     if (detectedButtonName == Prev) {
       selected_option = 0;
@@ -272,12 +274,42 @@ void showMainMenu() {
     delay(50);
   }
 }
+
+void showConnectCeklok() {
+  String ssid = String("ceklok-smk-cam-") + CEKLOK_ID + "-1472";
+
+  WiFi.disconnect();
+  WiFi.begin(ssid.c_str(), ssid.c_str());
+  lcd_handler.clear();
+  lcd_handler.showFirstRowData("Konek CEKLOK SMK");
+  while (WiFi.status() != WL_CONNECTED) {
+    lcd_handler.showSpinner();
+    delay(50);
+  }
+  lcd_handler.clear();
+
+  // 2. Check if we need to install by resetting the board completely
+  // 2.1 Get program status
+  String program_status = "NONE";
+  getProgramStatus(program_status);
+
+  // If it is not_installed, reset time and total
+  if (program_status == "NOT_INSTALLED") {
+    currentScreen = ResetAll;
+  } else {
+    currentScreen = Data;
+  }
+}
+
+void showResetAll() {
+  clearAllData();
+  showResetTotal();
+  showResetWaktu();
+}
 /// ///
 
 
 void setup() {
-  Serial.begin(115200);
-
   // prepare sleeping for the device
   esp_sleep_enable_ext1_wakeup(BUTTON_PIN_BITMASK, ESP_EXT1_WAKEUP_ANY_HIGH);
 
@@ -287,43 +319,31 @@ void setup() {
     int pin = getPin(buttonName);
     pinMode(pin, INPUT_PULLUP);
   }
-  currentScreen = Data;
+  currentScreen = ConnectCeklok;
 
-  // 1. Try to connect to ESP32-cam
-  String ssid = format("ceklok-smk-cam-1472-{}", CEKLOK_ID);
-
-  WiFi.begin(ssid, ssid);
-  LCD.clear();
-  showFirstRowData("Konek CEKLOK SMK");
-  while (WiFi.status() != WL_CONNECTED) {
-    showSpinner();
-    delay(50);
-  }
-  LCD.clear();
-
-  // 2. Check if we need to install by resetting the board completely
-  // 2.1 Get program status
-  String program_status = "NONE";
-  getProgramStatus(program_status);
-
-  // If it is not_installed, reset time and total
-  if (program_status == "NOT_INSTALLED") {
-    currentScreen = RESET;
-  }
+  WiFi.mode(WIFI_STA);
 }
 
 void loop() {
   // 3. Show screen
-  if (currentScreen == Data) {
-    showData();
-  } else if (currentScreen == Menu) {
-    showMainMenu();
-  } else if (currentScreen == Settings) {
-    showSettings();
-  } else if (currentScreen == ResetTotal) {
-    showResetTotal();
-  } else if (currentScreen == ResetWaktu) {
-    showResetWaktu();
+  try {
+    if (currentScreen == Data) {
+      showData();
+    } else if (currentScreen == Menu) {
+      showMainMenu();
+    } else if (currentScreen == Settings) {
+      showSettings();
+    } else if (currentScreen == ResetTotal) {
+      showResetTotal();
+    } else if (currentScreen == ResetWaktu) {
+      showResetWaktu();
+    } else if (currentScreen == ResetAll) {
+      showResetAll();
+    } else if (currentScreen == ConnectCeklok) {
+      showConnectCeklok();
+    }
+  } catch (HTTPNoSuccess err) {
+    currentScreen == ConnectCeklok;
   }
 
   delay(250);
