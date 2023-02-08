@@ -73,17 +73,31 @@ void getTimeFromApi(struct tm& timenow) {
   mktime(&timenow);
 }
 
+void getTotal(struct tm timenow, String& total) {
+  char buf[16] = { '\0' };
+  strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M", &timenow);
+  if (httpGETRequest(String("get_total?timenow=") + buf, total) != 0) throw HTTPNoSuccess();
+}
+
 void getProgramStatus(String& status) {
   if (httpGETRequest("get_program_status", status) != 0) throw HTTPNoSuccess();
+}
+
+void getProgramStatusChangeDatetime(String& change_datetime) {
+  if (httpGETRequest("get_program_status_change_datetime", change_datetime) != 0) throw HTTPNoSuccess();
 }
 
 void setTotal(unsigned int total) {
   if (httpPOSTRequest("set_total", String(total)) != 0) throw HTTPNoSuccess();
 }
 
+void setProgramStatus(String status) {
+  if (httpPOSTRequest("set_program_status", status) != 0) throw HTTPNoSuccess();
+}
+
 void setTimeFromApi(struct tm timenow) {
   char buf[16] = { '\0' };
-  strftime(buf, sizeof(buf), "%d/%m/%yT%H:%M", &timenow);
+  strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M", &timenow);
   if (httpPOSTRequest("set_datetime", String(buf)) != 0) throw HTTPNoSuccess();
 }
 

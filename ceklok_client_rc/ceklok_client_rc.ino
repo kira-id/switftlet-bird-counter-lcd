@@ -16,31 +16,66 @@ void showData() {
   struct tm sourceTime;
   getTimeFromApi(sourceTime);
   countTimePrev(sourceTime);
-  lcd_handler.clear();
   lcd_handler.home();
-  String count;
+  String total;
 
+  unsigned long prevTime = millis();
+
+  getTotal(sourceTime, total);
+  lcd_handler.clear();
+  lcd_handler.showTotalFirstRowDate(sourceTime);
+  lcd_handler.showSecondRowData(total);
+
+  bool updateData;
   while(true) {
-    // TODO: get the data
-    count = String(rand() % 100);
+    updateData = false;
+    Button detectedButtonName = readButton(detectedButtonName);
 
-    lcd_handler.showTotalFirstRowDate(sourceTime);
-    lcd_handler.showSecondRowData(count);
-    // detectButton
-    Button detectedButtonName = readButtonLoop();
+    if (detectedButtonName != NONE) {
+      if (detectedButtonName == Prev) {
+        countTimePrev(sourceTime);
+      } else if (detectedButtonName == Next) {
+        countTimeNext(sourceTime);
+      } else if (detectedButtonName == Menu_Back || detectedButtonName == Enter) {
+        // detect error
+        String program_status = "NONE";
+        getProgramStatus(program_status);
 
-    if (detectedButtonName == Prev) {
-      countTimePrev(sourceTime);
-    } else if (detectedButtonName == Next) {
-      countTimeNext(sourceTime);
-    } else if (detectedButtonName == Menu_Back || detectedButtonName == Enter) {
-      if (showDialog("RESET TOTAL SKRG")) {
-        currentScreen = ResetTotal;
-      } else {
-        currentScreen = Menu;
+        if (program_status == "ERROR") {
+          // get the change datetime
+          String change_datetime;
+          getProgramStatusChangeDatetime(change_datetime);
+
+          // show the error message
+          lcd_handler.showData("! ERROR SEJAK !", 0);
+          lcd_handler.showData(change_datetime, 1);
+
+          delay(1500);
+
+          if (showDialog("RESET TOTAL SKRG")) {
+            currentScreen = ResetTotal;
+          } else {
+            currentScreen = Menu;
+          }
+        }
+
+        break;
       }
+      updateData = true;
+      prevTime = millis();
+    } else {
+      // trigger by timer
+      if ((millis() - prevTime) > AWAKE_THRESHOLD_MS) {
+        updateData = true;
+        prevTime = millis();
+      }
+    }
 
-      break;
+    if (updateData) {
+      getTotal(sourceTime, total);
+      lcd_handler.clear();
+      lcd_handler.showTotalFirstRowDate(sourceTime);
+      lcd_handler.showSecondRowData(total);
     }
 
     delay(50);
@@ -63,7 +98,7 @@ bool showDialog(String message) {
   lcd_handler.print("\x3eYA");
 
   while(true) {
-    lcd_handler.showFirstRowData(message);
+    lcd_handler.showData(message);
 
     // play with the cursor
     if (selected_option) {
@@ -207,7 +242,7 @@ void showResetTotal() {
   while(true) {
     lcd_handler.showSecondRowData("              ");
     lcd_handler.showSecondRowData(String(total));
-    
+
     Button detectedButtonName = readButtonLoop();
 
     if (detectedButtonName == Prev) {
@@ -216,6 +251,7 @@ void showResetTotal() {
       total++;
     } else if (detectedButtonName == Enter) {
       setTotal(total);
+      setProgramStatus("RUNNING");
       currentScreen = Settings;
       break;
     } else if (detectedButtonName == Menu_Back) {
@@ -281,7 +317,7 @@ void showConnectCeklok() {
   WiFi.disconnect();
   WiFi.begin(ssid.c_str(), ssid.c_str());
   lcd_handler.clear();
-  lcd_handler.showFirstRowData("Konek CEKLOK SMK");
+  lcd_handler.showData("KONEK CEKLOK SMK");
   while (WiFi.status() != WL_CONNECTED) {
     lcd_handler.showSpinner();
     delay(50);

@@ -63,11 +63,11 @@ public:
     print(data.c_str());
   }
 
-  void showFirstRowData(String data) {
+  void showData(String data, int row = 0) {
     // show the actual data
     unsigned int dataLength = data.length();
     unsigned int cursor_offset = 8 - dataLength / 2;
-    setCursor(cursor_offset, 0);
+    setCursor(cursor_offset, row);
     print(data.c_str());
   }
 };
